@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 
-const BASE = "https://newsapp-rco5.onrender.com/news";
+const BASE = "http://3.107.246.128:8000/news";
 
 // ─── API ────────────────────────────────────────────────────────────────────
 const api = {
@@ -24,12 +24,8 @@ const NEWS_FIELDS = [
 ];
 
 const TRADE_FIELDS = [
-  { key: "title", label: "Title", type: "text", required: true, placeholder: "Trade title" },
-  { key: "description", label: "Description", type: "textarea", placeholder: "Trade details..." },
-  { key: "image", label: "Image URL", type: "text", placeholder: "https://..." },
-  { key: "symbol", label: "Symbol", type: "text", placeholder: "e.g. AAPL, BTC" },
-  { key: "type", label: "Type", type: "text", placeholder: "e.g. BUY, SELL" },
-  { key: "price", label: "Price", type: "number", placeholder: "0.00" },
+  { key: "forex_market", label: "Forex Market", type: "textarea", placeholder: "Forex market trade update..." },
+  { key: "india_market", label: "India Market", type: "textarea", placeholder: "India market trade update..." },
 ];
 
 // ─── TOAST ──────────────────────────────────────────────────────────────────
@@ -201,11 +197,11 @@ function DataTable({ data, loading, onEdit, onDelete, tab }) {
       <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
         <thead>
           <tr style={{ borderBottom: "2px solid #f1f5f9" }}>
-            <th style={th}>Title</th>
-            {tab === "trade" && <th style={th}>Symbol</th>}
-            {tab === "trade" && <th style={th}>Type</th>}
+            {tab === "news" && <th style={th}>Title</th>}
             {tab === "news" && <th style={th}>Category</th>}
             {tab === "news" && <th style={th}>Author</th>}
+            {tab === "trade" && <th style={th}>Forex Market</th>}
+            {tab === "trade" && <th style={th}>India Market</th>}
             <th style={{ ...th, textAlign: "right" }}>Actions</th>
           </tr>
         </thead>
@@ -215,26 +211,40 @@ function DataTable({ data, loading, onEdit, onDelete, tab }) {
               onMouseEnter={(e) => e.currentTarget.style.background = "#fafbff"}
               onMouseLeave={(e) => e.currentTarget.style.background = "transparent"}
             >
-              <td style={td}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  {item.image && (
-                    <img src={item.image} alt="" onError={(e) => e.target.style.display = "none"}
-                      style={{ width: 36, height: 36, borderRadius: 6, objectFit: "cover", flexShrink: 0, border: "1px solid #f0f0f0" }} />
-                  )}
-                  <div>
-                    <div style={{ fontWeight: 500, color: "#0f172a", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {item.title || "—"}
-                    </div>
-                    <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 2, maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {(item.description || "").substring(0, 70)}{item.description?.length > 70 ? "…" : ""}
+              {tab === "news" && (
+                <td style={td}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    {item.image && (
+                      <img src={item.image} alt="" onError={(e) => e.target.style.display = "none"}
+                        style={{ width: 36, height: 36, borderRadius: 6, objectFit: "cover", flexShrink: 0, border: "1px solid #f0f0f0" }} />
+                    )}
+                    <div>
+                      <div style={{ fontWeight: 500, color: "#0f172a", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {item.title || "—"}
+                      </div>
+                      <div style={{ color: "#94a3b8", fontSize: 12, marginTop: 2, maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                        {(item.description || "").substring(0, 70)}{item.description?.length > 70 ? "…" : ""}
+                      </div>
                     </div>
                   </div>
-                </div>
-              </td>
-              {tab === "trade" && <td style={td}>{item.symbol ? <span style={pillStyle("#dbeafe", "#1e40af")}>{item.symbol}</span> : "—"}</td>}
-              {tab === "trade" && <td style={td}>{item.type ? <span style={pillStyle(item.type?.toUpperCase() === "BUY" ? "#dcfce7" : "#fee2e2", item.type?.toUpperCase() === "BUY" ? "#166534" : "#991b1b")}>{item.type}</span> : "—"}</td>}
+                </td>
+              )}
               {tab === "news" && <td style={td}>{item.category ? <span style={pillStyle("#f3f4f6", "#374151")}>{item.category}</span> : "—"}</td>}
               {tab === "news" && <td style={{ ...td, color: "#64748b" }}>{item.author || "—"}</td>}
+              {tab === "trade" && (
+                <td style={td}>
+                  <div style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#0f172a" }}>
+                    {item.forex_market || "—"}
+                  </div>
+                </td>
+              )}
+              {tab === "trade" && (
+                <td style={td}>
+                  <div style={{ maxWidth: 260, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", color: "#0f172a" }}>
+                    {item.india_market || "—"}
+                  </div>
+                </td>
+              )}
               <td style={{ ...td, textAlign: "right" }}>
                 <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
                   <button onClick={() => onEdit(item)} style={iconBtn("#f1f5f9", "#334155")}>Edit</button>
@@ -486,7 +496,7 @@ export default function AdminPanel() {
       {modal?.type === "delete" && (
         <Modal title="Confirm deletion" onClose={closeModal}>
           <DeleteConfirm
-            title={modal.item?.title}
+            title={modal.item?.title || modal.item?.forex_market || modal.item?.india_market || modal.item?._id}
             onConfirm={handleDelete}
             onCancel={closeModal}
             loading={formLoading}
